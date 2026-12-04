@@ -447,3 +447,98 @@ button:not(.secondary):not(.danger):hover{background:#3e5fd2}
 .bandwidth-stat b.bandwidth-time::after { content: ''; }
 .bandwidth-stat small { font-size: 11px; color: var(--muted, #6b7280); }
 @media (max-width: 900px) { .bandwidth-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 折叠侧边栏：固定 76px 轨道，图标按 44px 方形容器绝对居中 */
+.app-shell.sidebar-collapsed .sidebar,
+html.sidebar-pref-collapsed .app-shell .sidebar{
+  padding:20px 0 16px;
+  align-items:stretch;
+}
+.app-shell.sidebar-collapsed .brand,
+html.sidebar-pref-collapsed .app-shell .brand{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:0;
+  padding:0;
+  min-height:44px;
+  border:0;
+}
+.app-shell.sidebar-collapsed .brand-mark,
+.app-shell.sidebar-collapsed .brand-copy,
+html.sidebar-pref-collapsed .app-shell .brand-mark,
+html.sidebar-pref-collapsed .app-shell .brand-copy{display:none!important}
+.app-shell.sidebar-collapsed .sidebar-toggle,
+html.sidebar-pref-collapsed .app-shell .sidebar-toggle{
+  margin:0 auto;
+  width:38px!important;
+  height:38px!important;
+  min-height:38px!important;
+  flex:0 0 38px;
+  display:grid;
+  place-items:center;
+  padding:0;
+}
+.app-shell.sidebar-collapsed .side-nav,
+html.sidebar-pref-collapsed .app-shell .side-nav{
+  display:grid;
+  justify-items:center;
+  gap:8px;
+  padding:18px 0 0;
+}
+.app-shell.sidebar-collapsed .nav-item,
+html.sidebar-pref-collapsed .app-shell .nav-item{
+  width:44px!important;
+  min-width:44px!important;
+  max-width:44px!important;
+  min-height:44px;
+  height:44px;
+  margin:0 auto!important;
+  padding:0!important;
+  gap:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:13px;
+}
+.app-shell.sidebar-collapsed .nav-label,
+html.sidebar-pref-collapsed .app-shell .nav-label{display:none!important}
+.app-shell.sidebar-collapsed .nav-icon,
+html.sidebar-pref-collapsed .app-shell .nav-icon{
+  width:20px;
+  margin:0;
+  display:grid;
+  place-items:center;
+  font-size:0;
+  line-height:0;
+}
+.app-shell.sidebar-collapsed .nav-icon svg,
+html.sidebar-pref-collapsed .app-shell .nav-icon svg{width:20px;height:20px;display:block}
+.app-shell.sidebar-collapsed .sidebar-bottom,
+html.sidebar-pref-collapsed .app-shell .sidebar-bottom{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  margin:auto 0 0!important;
+  padding:14px 0 0!important;
+  border:0!important;
+  border-top:1px solid rgba(255,255,255,.09)!important;
+  border-radius:0;
+  background:transparent!important;
+}
+.app-shell.sidebar-collapsed .sidebar-host,
+html.sidebar-pref-collapsed .app-shell .sidebar-host{
+  justify-content:center;
+  padding:0;
+}
+.app-shell.sidebar-collapsed .logout-button,
+html.sidebar-pref-collapsed .app-shell .logout-button{
+  width:38px;height:38px;min-height:38px;
+  margin:0 auto;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border-radius:12px;
+  font-size:0;
+}
