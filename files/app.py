@@ -726,6 +726,20 @@ def geo_lookup(addr):
 
 GEO_CACHE = {}
 
+
+def local_server_country():
+    """本机所在国家/地区，供「本机直连」行展示（按公网地址查询，进程内缓存）。"""
+    cached = GEO_CACHE.get('__self__')
+    if cached and time.time() - cached[0] < 86400:
+        return cached[1]
+    country = ''
+    try:
+        country = geo_lookup(PUBLIC_HOST) or ''
+    except Exception:
+        country = ''
+    GEO_CACHE['__self__'] = (time.time(), country)
+    return country
+
 CN_NAMES = {'United States': '美国', 'Japan': '日本', 'Singapore': '新加坡', 'Taiwan': '台湾', 'China': '中国',
             'Hong Kong': '香港', 'Indonesia': '印度尼西亚', 'United Arab Emirates': '阿联酋', 'South Korea': '韩国',
             'United Kingdom': '英国', 'Germany': '德国', 'Canada': '加拿大', 'Australia': '澳大利亚',
@@ -3027,7 +3041,9 @@ def dashboard(csrf, flash='', error='', active_view='nodes-view'):
                 active, enabled = service_state(cfg['service'])
                 forward_nodes.insert(0, {'config': key, 'service': cfg['service'], 'entry': cfg['entry'], 'inbound': cfg['inbound'],
                                         'tag': direct_tag, 'protocol': 'freedom', 'address': PUBLIC_HOST, 'port': cfg['entry'],
-                                        'username': '', 'user': '本机', 'country': '本机直连', 'activated_on': '',
+                                        'username': '', 'user': '本机直连',
+                                        'country': ('本机直连 · ' + local_server_country()) if local_server_country() else '本机直连',
+                                        'activated_on': '',
                                         'duration_days': '', 'expires_on': '', 'routes': route_info(data, direct_tag),
                                         'default': fallback_tag(data, cfg) == direct_tag, 'active': active, 'enabled': enabled})
     forward_node_options = ''.join(
@@ -3071,8 +3087,8 @@ def dashboard(csrf, flash='', error='', active_view='nodes-view'):
     )
     parts.append('<section id="forward-view" class="view forward-view"%s><div class="view-heading"><div><h2>转发管理</h2></div><button type="button" data-modal-open="create-forward-modal">创建转发</button></div><section class="panel forward-list"><div class="tablewrap"><table><thead><tr><th>名称</th><th>方式</th><th>IP</th><th>地区</th><th>用户</th><th>流量额度</th><th>流量使用量</th><th>到期日期</th><th>订阅状态</th><th>访问 / 导入信息</th><th>来源 IP</th><th>操作</th></tr></thead><tbody>' % forward_view_attr)
     forwards = forwarding_rows(state, clients)
-    node_display = {n['config'] + '::' + n['tag']: ('%s:%s' % (n['address'], n['port']), n['country'] or '—', n['user'] or '未填写') for n in nodes}
-    node_display_by_tag = {n['tag']: ('%s:%s' % (n['address'], n['port']), n['country'] or '—', n['user'] or '未填写') for n in nodes}
+    node_display = {n['config'] + '::' + n['tag']: ('%s:%s' % (n['address'], n['port']), n['country'] or '—', n['user'] or '未填写') for n in forward_nodes}
+    node_display_by_tag = {n['tag']: ('%s:%s' % (n['address'], n['port']), n['country'] or '—', n['user'] or '未填写') for n in forward_nodes}
 
     def forward_ip_key(item):
         """同一上游 IP 的转发聚到一起，便于按 IP 核对。"""
