@@ -3073,6 +3073,25 @@ def dashboard(csrf, flash='', error='', active_view='nodes-view'):
     forwards = forwarding_rows(state, clients)
     node_display = {n['config'] + '::' + n['tag']: ('%s:%s' % (n['address'], n['port']), n['country'] or '—', n['user'] or '未填写') for n in nodes}
     node_display_by_tag = {n['tag']: ('%s:%s' % (n['address'], n['port']), n['country'] or '—', n['user'] or '未填写') for n in nodes}
+
+    def forward_ip_key(item):
+        """同一上游 IP 的转发聚到一起，便于按 IP 核对。"""
+        values = node_display.get(str(item.get('upstream_config', '')) + '::' + item['upstream']) \
+            or node_display_by_tag.get(item['upstream'])
+        if not values:
+            return item['upstream'] or '~未配置'
+        return values[0].rsplit(':', 1)[0] if ':' in values[0] else values[0]
+
+    def forward_ip_sort(row, position):
+        key = forward_ip_key(row)
+        parts = key.split('.')
+        if len(parts) == 4 and all(part.isdigit() for part in parts):
+            return (0, tuple(int(part) for part in parts), key, position)
+        return (1, (), key, position)
+
+    # 同一 IP 的转发聚成相邻一组，组间按 IP 从小到大，组内保持原有顺序
+    indexed = sorted(enumerate(forwards), key=lambda pair: forward_ip_sort(pair[1], pair[0]))
+    forwards[:] = [row for _, row in indexed]
     ip_history = load_ip_history()
     if forwards:
         for row in forwards:
